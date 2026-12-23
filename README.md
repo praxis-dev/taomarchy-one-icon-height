@@ -12,7 +12,10 @@ tweak:
   text, on whole screen pixels; a wide icon gets wider, a square one a little
   smaller;
 - a count or percentage beside an icon is set in the bar's text size;
-- icons stay on the middle line of the bar and in their slots.
+- every text of the bar (the clock, workspace numbers, labels) is put on the
+  same middle line as the icons; on a screen with a fractional scale Omarchy
+  leaves it a screen pixel lower;
+- icons stay in their slots.
 
 It works on every icon the bar draws through Omarchy's own bar button, also
 those of plugins and tray apps, on every screen, and on icons that appear

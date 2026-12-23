@@ -9,7 +9,9 @@ models, no accounts, no lists of what one person has installed.
   of the bar window it sits in and binds the `scale` of each `OpticalGlyph`
   (with `paintedSize` set) and `BarIconContent` to `iconHeight /
   paintedHeight`, and the `fontSize` of each `BarIconButton` with a
-  `labelText` to the bar's text size.
+  `labelText` to the bar's text size. It also moves the label of each
+  `WidgetButton` with `centerFigures`, and a `labelText` label that is off, so
+  that the middle of its digits is the middle of the button.
 - It recognises those items by their properties (`paintedHeight`,
   `paintedScale`, `paintedSize`, `contentScale`, `labelText`,
   `glyphPaintedHeight`): recheck them after an Omarchy update.
@@ -18,9 +20,9 @@ models, no accounts, no lists of what one person has installed.
 
 - Never edit `/usr/share/omarchy`.
 - No property or function named like one every item has (`top`, `state`).
-- Moving a text of the bar to the middle line by its anchors was tried and
-  blurs it on a screen with a fractional scale: leave texts where the shell
-  puts them.
+- A text is moved to the middle line by the exact offset, never rounded to a
+  screen pixel: the text renderer does that itself, and a rounded offset
+  blurs the text on a screen with a fractional scale.
 
 ## Checks
 

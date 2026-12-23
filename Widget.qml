@@ -13,7 +13,8 @@ import qs.Ui
 // about its center changes the height and leaves the icon where it was.
 //
 // A label beside an icon (a count, a percentage) is set in the text size of
-// the bar, so its digits are as tall as the clock's.
+// the bar, so its digits are as tall as the clock's, and every text of the
+// bar is put on the same middle line as the icons.
 BarWidget {
   id: root
 
@@ -55,6 +56,57 @@ BarWidget {
       && typeof item.fontSize === "number" && typeof item.glyphPaintedHeight === "number"
   }
 
+  TextMetrics { id: probe }
+
+  // The texts this widget moved, each with the offset it had before.
+  property var moved: []
+
+  // A text of the bar (the clock, a workspace number) is centered by the
+  // shell from whole-pixel font metrics, which on a screen with a fractional
+  // scale leaves its digits a screen pixel below the middle. Measure the
+  // digits a hundred times larger and put their middle on the button's.
+  function centerText(button) {
+    if (button.centerFigures !== true || button.vertical === true) return
+    var children = button.children
+    for (var i = 0; i < children.length; i++) {
+      var text = children[i]
+      if (!text.visible || typeof text.baselineOffset !== "number" || typeof text.text !== "string") continue
+      if (text.text === "" || text.text.indexOf("\n") !== -1) continue
+      probe.font.family = text.font.family
+      probe.font.pixelSize = text.font.pixelSize * 100
+      probe.text = "0"
+      var ink = probe.tightBoundingRect
+      var middle = text.y + text.baselineOffset + (ink.y + ink.height / 2) / 100
+      var off = button.height / 2 - middle
+      if (Math.abs(off) < 0.02) continue
+      var known = false
+      for (var k = 0; k < moved.length; k++) if (moved[k].text === text) known = true
+      if (!known) moved.push({ text: text, offset: text.anchors.verticalCenterOffset })
+      text.anchors.verticalCenterOffset += off
+    }
+  }
+
+  // The label of a button that places it by its own rule gets the same
+  // middle. Omarchy's own button already has it there and is left alone.
+  function centerLabel(button) {
+    var groups = button.children
+    for (var g = 0; g < groups.length; g++) {
+      if (groups[g].scale !== 1) continue
+      var children = groups[g].children
+      for (var i = 0; i < children.length; i++) {
+        var text = children[i]
+        if (!text.visible || typeof text.baselineOffset !== "number" || text.text !== button.labelText) continue
+        probe.font.family = text.font.family
+        probe.font.pixelSize = text.font.pixelSize * 100
+        probe.text = "0"
+        var ink = probe.tightBoundingRect
+        var middle = text.mapToItem(button, 0, 0).y + text.baselineOffset + (ink.y + ink.height / 2) / 100
+        var off = button.height / 2 - middle
+        if (Math.abs(off) >= 0.02) text.y += off
+      }
+    }
+  }
+
   function walk(item, icon, label, depth) {
     if (!item || depth > 40) return
     if (isIcon(item)) {
@@ -62,6 +114,7 @@ BarWidget {
       return
     }
     if (label && hasLabel(item)) label(item)
+    else if (label && typeof item.centerFigures === "boolean") centerText(item)
     var children = item.children
     for (var i = 0; i < children.length; i++) walk(children[i], icon, label, depth + 1)
   }
@@ -81,6 +134,7 @@ BarWidget {
       // text of the bar. The icon is fitted afterwards, so it does not change.
       if (button.fontSize !== Style.font.body)
         button.fontSize = Qt.binding(function() { return Style.font.body })
+      centerLabel(button)
     }, 0)
   }
 
@@ -95,6 +149,10 @@ BarWidget {
     onTriggered: root.apply()
   }
 
-  Component.onDestruction: walk(barRoot(), function(item) { item.scale = 1 },
-    function(button) { button.fontSize = Qt.binding(function() { return Style.bar.iconFont }) }, 0)
+  Component.onDestruction: {
+    walk(barRoot(), function(item) { item.scale = 1 }, null, 0)
+    for (var i = 0; i < moved.length; i++) {
+      try { moved[i].text.anchors.verticalCenterOffset = moved[i].offset } catch (e) {}
+    }
+  }
 }
