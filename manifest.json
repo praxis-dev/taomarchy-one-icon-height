@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "praxis-dev.one-icon-height",
+  "name": "One icon height",
+  "version": "1.0.0",
+  "author": "Igor Chesnokov",
+  "license": "MIT",
+  "description": "Draws every icon on the bar at one height, a little taller than the digits beside them, whatever its shape.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "One icon height",
+    "description": "Every bar icon at one height. Shows nothing itself.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "height": 0
+    },
+    "schema": [
+      {
+        "key": "height",
+        "type": "number",
+        "label": "Icon height in pixels (0: a sixth taller than the digits)",
+        "defaultValue": 0
+      }
+    ]
+  }
+}
